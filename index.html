@@ -131,15 +131,29 @@ main{counter-reset:none}
 .card h2{color:var(--h,#ffcd05);font-size:15px}
 .card .top button{min-width:92px}
 .pill{border-color:#ffcd0566}
+.bee{width:58px;height:48px;filter:none}
+.bee img{position:relative;width:100%;height:100%;animation:bob .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(3deg)}}
+.bee .w{position:absolute;left:10px;top:-8px;width:18px;height:28px;border-radius:50%;background:linear-gradient(135deg,#fff,#a9dcffaa);border:1px solid #6aa8c8;transform-origin:50% 100%;rotate:-28deg;animation:beat .12s linear infinite alternate}
+.bee .w2{left:27px;rotate:18deg;opacity:.85}
+@keyframes beat{to{transform:scaleY(.45)}}
+.bee .lg{position:absolute;left:14px;bottom:-3px;width:28px;height:9px;background:repeating-linear-gradient(90deg,#2a1704 0 3px,#0000 3px 11px);transform-origin:top;animation:step .22s linear infinite alternate}
+@keyframes step{from{transform:skewX(-28deg)}to{transform:skewX(28deg)}}
+.face{flex:none}
+.hbtn{padding:4px 10px}
+.lb{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:9px;margin-top:6px;border-radius:12px;background:#1b1b1e;border:1px solid #47484f;font-weight:900}
+.lb.mine{border-color:#ffcd05;background:#3a3010}.lb:nth-of-type(1){background:linear-gradient(90deg,#5c4a06,#1b1b1e)}
+.bee{animation-duration:calc(var(--d)*3.2)}
+@keyframes fly{0%,100%{transform:translate(0,0) scaleX(var(--s))}18%{transform:translate(46px,-10px) scaleX(1)}19%,36%{transform:translate(46px,-10px) scaleX(-1)}37%{transform:translate(-28px,18px) scaleX(-1)}38%,54%{transform:translate(-28px,18px) scaleX(1)}68%{transform:translate(var(--x),var(--y)) scaleX(var(--s))}72%{transform:translate(var(--x),var(--y)) scaleX(calc(var(--s)*-1))}90%{transform:translate(0,0) scaleX(calc(var(--s)*-1))}}
 </style>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></head>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bee Mountain"></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0f00" stop-opacity=".65"/></radialGradient><symbol id="b" viewBox="0 0 40 34">
 <g class="wing" fill="#fff" fill-opacity=".85" stroke="#5b86a6"><path d="M19 14C6 8 8-4 16 1s6 9 3 13z"/><path d="M21 14C22 0 34-2 33 6s-7 8-12 8z"/></g>
 <circle cx="17" cy="22" r="12" fill="var(--c)" stroke="#3a220c" stroke-width="2"/><path d="M11 12q6 10 0 20M18 10q6 12 0 24" stroke="#3a220c" stroke-width="3" fill="none"/>
 <circle cx="17" cy="22" r="12" fill="url(#sh)"/><ellipse cx="13" cy="16" rx="5" ry="3" fill="#fff" opacity=".6" transform="rotate(-30 13 16)"/><path d="M5 22l-6 3 7 2z" fill="#24150a"/><path d="M13 33l-2 4M20 33l1 4M25 30l4 5" stroke="#24150a" stroke-width="2" stroke-linecap="round"/><circle cx="29" cy="19" r="8" fill="#ffd98a" stroke="#3a220c" stroke-width="1.5"/><circle cx="29" cy="19" r="8" fill="url(#sh)"/><circle cx="31" cy="18" r="2" fill="#3a220c"/><circle cx="28" cy="23" r="2" fill="#f28b82"/><path d="M29 11q0-8 6-7" stroke="#3a220c" fill="none" stroke-width="1.5"/><path d="M12 4q3 4 7 10M28 3q-3 5-7 11M15 7l7 3" stroke="#5b86a6" stroke-width=".6" fill="none"/><path d="M8 13l-1-3M13 11v-3M20 10l1-3M25 13l2-3" stroke="#3a220c" stroke-width="1"/><circle cx="35" cy="12" r="1.6" fill="#3a220c"/></symbol></svg>
 <div class="app">
-<header><button id="me" aria-label="ئەکاونت">👤</button><span class="pill">🪙 <span id="coins"></span></span><span class="pill">💎 <span id="gems"></span></span><button id="level"></button></header>
+<header><button id="top" class="hbtn" aria-label="تۆپ یاریزانان">🏆</button><button id="me" aria-label="ئەکاونت">👤</button><span class="pill">🪙 <span id="coins"></span></span><span class="pill">💎 <span id="gems"></span></span><button id="level"></button></header>
 <div class="scene"><svg class="ex" viewBox="-70 -70 140 140" aria-hidden="true"><defs><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6fa"/><stop offset=".45" stop-color="#777b86"/><stop offset=".7" stop-color="#c9ccd4"/><stop offset="1" stop-color="#34363d"/></linearGradient><radialGradient id="hn" cx=".35" cy=".3"><stop stop-color="#fff0a0"/><stop offset=".4" stop-color="#ffb000"/><stop offset="1" stop-color="#7a3300"/></radialGradient></defs><circle r="68" fill="url(#mt)"/><circle r="60" fill="none" stroke="#222" stroke-width="3"/><circle r="64" fill="none" stroke="#2b2c31" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 33.5"/><circle r="57" fill="url(#hn)"/><g class="rot"><g id="fr"><path d="M-4-12L-17-50H17L4-12Z" fill="#a5601c" stroke="#ffd35a" stroke-width="3"/><path d="M-7-44l4-3 4 3v5l-4 3-4-3zM3-44l4-3 4 3v5l-4 3-4-3zM-2-33l4-3 4 3v5l-4 3-4-3z" fill="#ffc61a" stroke="#6b3500"/></g><use href="#fr" transform="rotate(60)"/><use href="#fr" transform="rotate(120)"/><use href="#fr" transform="rotate(180)"/><use href="#fr" transform="rotate(240)"/><use href="#fr" transform="rotate(300)"/></g><circle r="16" fill="url(#mt)" stroke="#222" stroke-width="2"/><circle r="6" fill="url(#hn)"/><path d="M-48-18Q-36-50 0-53" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/></svg><div class="tap"></div>
  <div class="peaks"></div><div class="brand" dir="ltr">BEE MOUNTAIN</div><div class="stat"><div class="pill">🍯 <span id="honey"></span></div><button id="sell">فرۆشتن</button> <button id="press"></button></div>
  <div class="stream" id="stream"></div></div>
@@ -174,10 +188,17 @@ const cards=names.map((n,i)=>{const c=document.createElement("section");c.classN
  h.onpointerdown=e=>tap(e.clientX,e.clientY);
  h.onkeydown=e=>{if(e.key=="Enter"){const r=h.getBoundingClientRect();tap(r.x+r.width/2,r.y+60)}};
  $("list").append(c);return c});
+const skins={};
+function skin(i){if(skins[i])return skins[i];const h=(45+i*37)%360,ink="#2a1704",st=i%4==3?`hsl(${(h+180)%360} 60% 22%)`:ink;
+const acc=['',`<path d="M62 20l4-14 7 8 7-12 6 13 8-7-2 16z" fill="#ffd21f"/>`,`<path d="M62 24Q72-2 96 14l-6 10z" fill="#e5383b"/><circle cx="96" cy="14" r="5" fill="#fff"/>`,`<g fill="none" stroke="#111" stroke-width="3"><circle cx="76" cy="40" r="8"/><circle cx="94" cy="40" r="7"/></g>`,`<g fill="#ff7ab6"><circle cx="70" cy="20" r="7"/><circle cx="82" cy="20" r="7"/><circle cx="76" cy="11" r="7"/></g><circle cx="76" cy="19" r="4" fill="#ffe14d"/>`,`<path d="M62 24h32l-4-16H68z" fill="#22232a"/><path d="M56 25h44" stroke="#22232a" stroke-width="5"/>`,`<path d="M60 30q18-28 36 0" fill="none" stroke="#3b82f6" stroke-width="6"/><circle cx="62" cy="36" r="7" fill="#3b82f6"/>`,`<path d="M66 24L60 4l16 16zM88 20L102 6l-6 22z" fill="#d62828"/>`,`<ellipse cx="80" cy="10" rx="18" ry="5" fill="none" stroke="#ffe566" stroke-width="4"/>`,`<path d="M62 56q16 14 34 2l-3 10q-14 8-28 0l-8 14z" fill="#2fbf71"/>`];
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90" width="220" height="180"><defs><radialGradient id="b" cx=".35" cy=".25" r=".85"><stop stop-color="hsl(${h},100%,86%)"/><stop offset=".45" stop-color="hsl(${h},95%,56%)"/><stop offset="1" stop-color="hsl(${h},90%,22%)"/></radialGradient><radialGradient id="f" cx=".35" cy=".3" r=".8"><stop stop-color="#fff3d6"/><stop offset=".6" stop-color="#ffd28a"/><stop offset="1" stop-color="#a8641f"/></radialGradient><clipPath id="c"><ellipse cx="44" cy="52" rx="34" ry="27"/></clipPath></defs><path d="M12 48L0 55l14 6z" fill="${ink}"/><ellipse cx="44" cy="52" rx="34" ry="27" fill="url(#b)"/><g clip-path="url(#c)" fill="none" stroke="${st}" stroke-width="10" opacity=".88"><path d="M28 20q-14 32 2 64"/><path d="M52 20q-12 32 2 64"/></g><ellipse cx="34" cy="36" rx="14" ry="6" fill="#fff" opacity=".5" transform="rotate(-22 34 36)"/><ellipse cx="44" cy="52" rx="34" ry="27" fill="none" stroke="${ink}" stroke-width="2"/><circle cx="79" cy="43" r="22" fill="url(#f)" stroke="${ink}" stroke-width="2"/><ellipse cx="86" cy="40" rx="5" ry="6.500" fill="${ink}"/><circle cx="88" cy="37" r="2" fill="#fff"/><circle cx="76" cy="50" r="4" fill="#ff7d70" opacity=".7"/><path d="M84 52q6 5 11-1M86 23q2-14 13-17" fill="none" stroke="${ink}" stroke-width="2.500" stroke-linecap="round"/><circle cx="99" cy="6" r="4" fill="${ink}"/>${acc[(i%10)]}${i>9?`<path d="M20 68l3 6 7 1-5 4 1 7-6-4-6 4 1-7-5-4 7-1z" fill="#fff" stroke="${ink}"/>`:''}</svg>`;
+return skins[i]="data:image/svg+xml,"+encodeURIComponent(svg)}
 function bees(i){const h=cards[i].querySelector(".hive"),n=Math.min(4,S.counts[i]);h.querySelector(".lock").hidden=n>0;
- for(let b=h.querySelectorAll(".bee").length;b<n;b++){const e=document.createElement("span");e.className="bee";
- e.style.cssText=`left:${6+(b*31+i*13)%82}%;top:${10+(b*43)%85}px;--d:${1.6+(b%5)*.45}s;animation-delay:-${b*.63}s;--c:hsl(${(45+i*37)%360} 92% 58%)`;
- const r=b%2?1:-1;e.style.setProperty("--x",r*460+"px");e.style.setProperty("--s",r);e.style.setProperty("--y",(b%3-1)*45+"px");e.innerHTML='<svg><use href="#b"/></svg>';h.append(e)}}
+ for(let b=h.querySelectorAll(".bee").length;b<n;b++){const e=document.createElement("span"),r=b%2?1:-1;e.className="bee";
+ e.style.cssText=`left:${10+(b*23+i*13)%70}%;top:${14+(b*31)%80}px;--d:${1.700+(b%4)*.4}s;animation-delay:-${b*.9}s`;
+ e.style.setProperty("--x",r*460+"px");e.style.setProperty("--s",r);e.style.setProperty("--y",(b%3-1)*40+"px");
+ e.innerHTML=`<i class="w"></i><i class="w w2"></i><i class="lg"></i><img alt="" src="${skin(i)}">`;h.append(e)}}
+cards.forEach((c,i)=>{const im=new Image(46,38);im.src=skin(i);im.alt="";im.className="face";c.querySelector(".top").prepend(im)});
 const quests=[["کلیک لە شانەکان بکە",()=>S.taps,50],["پارە لە فرۆشتن کۆبکەرەوە",()=>S.sold,5000],["هەنگت هەبێت",()=>S.counts.reduce((a,b)=>a+b),50]];
 let view="";
 function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>${t}: ${fmt(Math.min(f(),g))}/${fmt(g)} <button data-k="${k}" ${S.done[k]||f()<g?"disabled":""}>${S.done[k]?"✓":"💎10"}</button></p>`).join(""):names.map((n,i)=>`<p>${S.counts[i]?flowers[i]+" هەنگی "+n+" ("+S.counts[i]+")":"❔ نەدۆزراوەتەوە"}</p>`).join("");if(!$("dlg").open)$("dlg").showModal()}
@@ -227,7 +248,13 @@ const wait=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"timeo
 let ready=false,last=0,name="";
 const ref=()=>D.doc(db,"users",auth.currentUser.uid);
 const push=()=>D.updateDoc(ref(),{save:{...S},updatedAt:D.serverTimestamp()});
-window.cloud=()=>{if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
+let lastTop=0;
+const rank=()=>{if(!ready||Date.now()-lastTop<60000)return;lastTop=Date.now();D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.sold||0),level:S.lv}).catch(()=>{})};
+q("top").onclick=async()=>{const b=q("body");b.innerHTML="<h3>🏆 تۆپ یاریزانان</h3><p>بارکردن...</p>";if(!q("dlg").open)q("dlg").showModal();
+ try{const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(20))));b.querySelector("p").textContent=r.empty?"هێشتا کەس نییە.":"ڕیزبەندی بەپێی پارەی فرۆشتن";
+  r.docs.forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
+ catch(e){b.querySelector("p").textContent="خشتەکە نەکرایەوە. Rules ـی Firebase نوێ بکەرەوە."}};
+window.cloud=()=>{rank();if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
 async function create(){
  const u=auth.currentUser,base=(u.displayName||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,11)||"player";
  for(let i=0;i<5;i++){const n=base+"_"+Math.floor(1000+Math.random()*9000),ok=await D.runTransaction(db,async t=>{const r=D.doc(db,"usernames",n);if((await t.get(r)).exists())return false;
@@ -235,7 +262,7 @@ async function create(){
  throw{code:"username"}}
 async function enter(){say("بارکردن...");let d=await wait(D.getDoc(ref()));if(!d.exists()){await wait(create());d=await wait(D.getDoc(ref()))}
  name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;ready=true;
- document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true}
+ document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true;rank()}
 const errors={"auth/unauthorized-domain":"ئەم دۆمەینە لە Firebase زیاد نەکراوە.","auth/operation-not-allowed":"Google لە Firebase چالاک نەکراوە.","auth/popup-blocked":"پەنجەرەکە ڕێگری لێکرا. دووبارە دابگرە.","auth/popup-closed-by-user":"پەنجەرەکە داخرا.","auth/cancelled-popup-request":""};
 const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا: "+(e.code||e.message));q("go").hidden=false};
 const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
