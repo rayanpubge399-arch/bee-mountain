@@ -145,6 +145,8 @@ main{counter-reset:none}
 .lb.mine{border-color:#ffcd05;background:#3a3010}.lb:nth-of-type(1){background:linear-gradient(90deg,#5c4a06,#1b1b1e)}
 .bee{animation-duration:calc(var(--d)*3.2)}
 @keyframes fly{0%,100%{transform:translate(0,0) scaleX(var(--s))}18%{transform:translate(46px,-10px) scaleX(1)}19%,36%{transform:translate(46px,-10px) scaleX(-1)}37%{transform:translate(-28px,18px) scaleX(-1)}38%,54%{transform:translate(-28px,18px) scaleX(1)}68%{transform:translate(var(--x),var(--y)) scaleX(var(--s))}72%{transform:translate(var(--x),var(--y)) scaleX(calc(var(--s)*-1))}90%{transform:translate(0,0) scaleX(calc(var(--s)*-1))}}
+.ava{overflow:hidden}.ava img{width:100%;height:100%;object-fit:cover}
+.top button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bee Mountain"></head>
 <body>
@@ -199,12 +201,15 @@ function bees(i){const h=cards[i].querySelector(".hive"),n=Math.min(4,S.counts[i
  e.style.setProperty("--x",r*460+"px");e.style.setProperty("--s",r);e.style.setProperty("--y",(b%3-1)*40+"px");
  e.innerHTML=`<i class="w"></i><i class="w w2"></i><i class="lg"></i><img alt="" src="${skin(i)}">`;h.append(e)}}
 cards.forEach((c,i)=>{const im=new Image(46,38);im.src=skin(i);im.alt="";im.className="face";c.querySelector(".top").prepend(im)});
+cards.forEach(c=>{const b=c.querySelector(".top button");b.addEventListener("pointerdown",()=>{let t=setTimeout(()=>t=setInterval(()=>b.onclick(),60),300);
+ const stop=()=>{clearTimeout(t);clearInterval(t);["pointerup","pointercancel","blur"].forEach(n=>removeEventListener(n,stop))};["pointerup","pointercancel","blur"].forEach(n=>addEventListener(n,stop))});
+ b.oncontextmenu=e=>e.preventDefault()});
 const quests=[["کلیک لە شانەکان بکە",()=>S.taps,50],["پارە لە فرۆشتن کۆبکەرەوە",()=>S.sold,5000],["هەنگت هەبێت",()=>S.counts.reduce((a,b)=>a+b),50]];
 let view="";
 function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>${t}: ${fmt(Math.min(f(),g))}/${fmt(g)} <button data-k="${k}" ${S.done[k]||f()<g?"disabled":""}>${S.done[k]?"✓":"💎10"}</button></p>`).join(""):names.map((n,i)=>`<p>${S.counts[i]?flowers[i]+" هەنگی "+n+" ("+S.counts[i]+")":"❔ نەدۆزراوەتەوە"}</p>`).join("");if(!$("dlg").open)$("dlg").showModal()}
 $("body").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.done[k]=1;S.gems+=10;show("q");hud();save()};
 $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").onclick=()=>$("dlg").close();
-function hud(){if(window.vip){S.coins=1e100;S.gems=999999}$("coins").textContent=window.vip?"∞":fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
+function hud(){if(window.vip){if(!(S.coins<1e50))S.coins=8e14;window.peak=Math.max(window.peak||8e14,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
  $("press").textContent=`گوشەر ${S.press} ⬆ ${fmt(prCost())}`;$("press").disabled=S.coins<prCost();
  cards.forEach((c,i)=>{const b=c.querySelector("button"),p=cost(i),k=S.counts[i],next=[10,25,50,100].find(m=>k<m);b.textContent="🐝 "+fmt(p);b.disabled=S.coins<p;
@@ -253,7 +258,7 @@ let lastTop=0;
 const rank=()=>{if(!ready||window.vip||Date.now()-lastTop<60000)return;lastTop=Date.now();D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.sold||0),level:S.lv}).catch(()=>{})};
 q("top").onclick=async()=>{const b=q("body");b.innerHTML="<h3>🏆 تۆپ یاریزانان</h3><p>بارکردن...</p>";if(!q("dlg").open)q("dlg").showModal();
  try{const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(21))));b.querySelector("p").textContent=r.empty?"هێشتا کەس نییە.":"ڕیزبەندی بەپێی پارەی فرۆشتن";
-  const own=document.createElement("div");own.className="lb mine";own.innerHTML=`<bdi>👑</bdi><bdi>Rayan ${tick}</bdi><bdi>خاوەنی یاری</bdi>`;b.append(own);r.docs.filter(d=>d.id!==VIP).slice(0,20).forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
+  const own=document.createElement("div");own.className="lb mine";own.innerHTML=`<bdi>👑</bdi><bdi>Rayan ${tick}</bdi><bdi></bdi>`;b.append(own);r.docs.filter(d=>d.id!==VIP).slice(0,20).forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
  catch(e){b.querySelector("p").textContent="خشتەکە نەکرایەوە. Rules ـی Firebase نوێ بکەرەوە."}};
 window.cloud=()=>{rank();if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
 async function create(){
@@ -270,6 +275,11 @@ const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"
 q("go").onclick=()=>{say("");A.signInWithPopup(auth,provider).then(()=>{q("go").hidden=true;return enter()}).catch(fail)};
 q("me").onclick=()=>{const u=auth.currentUser;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3 id="dn"></h3><small><bdi>@${name}</bdi><br><bdi id="mail"></bdi></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${u.uid}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;
  q("dn").textContent=u.displayName||name;if(window.vip)q("dn").insertAdjacentHTML("beforeend"," "+tick);q("mail").textContent=u.email;q("dlg").showModal();
+ const ava=q("body").querySelector(".ava"),show=()=>{if(!S.photo)return;const im=new Image();im.src=S.photo;im.alt="";ava.replaceChildren(im)};show();
+ const file=document.createElement("input");file.type="file";file.accept="image/*";file.hidden=true;
+ const pick=document.createElement("button");pick.textContent="📷 دانانی وێنە";pick.onclick=()=>file.click();q("copy").before(pick,file);
+ file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const bm=await createImageBitmap(f),c=document.createElement("canvas"),m=Math.min(bm.width,bm.height);c.width=c.height=160;
+  c.getContext("2d").drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL("image/jpeg",.8);show();await wait(push());pick.textContent="وێنەکە پاشەکەوت کرا ✓"}catch(e){pick.textContent="وێنەکە پاشەکەوت نەکرا، دووبارە هەوڵ بدە"}};
  q("copy").onclick=()=>navigator.clipboard.writeText(u.uid).then(()=>q("copy").textContent="کۆپی کرا ✓");
  q("out").onclick=async()=>{try{await push()}catch(e){q("out").textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە";return}ready=false;await A.signOut(auth);try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 await auth.authStateReady();
