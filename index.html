@@ -118,11 +118,19 @@ body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 #go{width:100%;height:54px;padding:0;border-radius:27px;background:#ffcd05;color:#191919;box-shadow:none;font-size:17px;animation:in .4s ease-out}
 #go:active{transform:scale(.97)}
 #msg{min-height:22px;font-size:13px;color:#999}
-#gate.start #msg{display:none}
 .studio{font-family:Fredoka,system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding-top:env(safe-area-inset-top,0px);white-space:nowrap}
 .studio b{color:#ffcd05;font-weight:700}
 .studio::after{content:'';display:block;width:48px;height:3px;border-radius:3px;background:#ffcd05;margin:8px auto 0}
 #gate.start form{grid-template-rows:auto 1fr auto auto}
+#go{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;direction:ltr}
+.peaks{position:absolute;left:0;right:0;bottom:42px;height:80px;background:linear-gradient(#4a3c14,#202024);clip-path:polygon(0 80%,18% 25%,32% 60%,55% 0,76% 65%,88% 35%,100% 70%,100% 100%,0 100%)}
+.ex,.tap,.stat,.stream,.jar{z-index:1}
+.brand{position:absolute;left:12px;top:4px;font:700 12px Fredoka,sans-serif;letter-spacing:.3em;color:#ffcd05;z-index:2}
+main{counter-reset:none}
+.card{border-top:3px solid var(--h,#ffcd05);background:linear-gradient(165deg,#34353c,#1d1d21)}
+.card h2{color:var(--h,#ffcd05);font-size:15px}
+.card .top button{min-width:92px}
+.pill{border-color:#ffcd0566}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></head>
 <body>
@@ -133,7 +141,7 @@ body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 <div class="app">
 <header><button id="me" aria-label="ئەکاونت">👤</button><span class="pill">🪙 <span id="coins"></span></span><span class="pill">💎 <span id="gems"></span></span><button id="level"></button></header>
 <div class="scene"><svg class="ex" viewBox="-70 -70 140 140" aria-hidden="true"><defs><linearGradient id="mt" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4f6fa"/><stop offset=".45" stop-color="#777b86"/><stop offset=".7" stop-color="#c9ccd4"/><stop offset="1" stop-color="#34363d"/></linearGradient><radialGradient id="hn" cx=".35" cy=".3"><stop stop-color="#fff0a0"/><stop offset=".4" stop-color="#ffb000"/><stop offset="1" stop-color="#7a3300"/></radialGradient></defs><circle r="68" fill="url(#mt)"/><circle r="60" fill="none" stroke="#222" stroke-width="3"/><circle r="64" fill="none" stroke="#2b2c31" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 33.5"/><circle r="57" fill="url(#hn)"/><g class="rot"><g id="fr"><path d="M-4-12L-17-50H17L4-12Z" fill="#a5601c" stroke="#ffd35a" stroke-width="3"/><path d="M-7-44l4-3 4 3v5l-4 3-4-3zM3-44l4-3 4 3v5l-4 3-4-3zM-2-33l4-3 4 3v5l-4 3-4-3z" fill="#ffc61a" stroke="#6b3500"/></g><use href="#fr" transform="rotate(60)"/><use href="#fr" transform="rotate(120)"/><use href="#fr" transform="rotate(180)"/><use href="#fr" transform="rotate(240)"/><use href="#fr" transform="rotate(300)"/></g><circle r="16" fill="url(#mt)" stroke="#222" stroke-width="2"/><circle r="6" fill="url(#hn)"/><path d="M-48-18Q-36-50 0-53" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/></svg><div class="tap"></div>
- <div class="stat"><div class="pill">🍯 <span id="honey"></span></div><button id="sell">فرۆشتن</button> <button id="press"></button></div>
+ <div class="peaks"></div><div class="brand" dir="ltr">BEE MOUNTAIN</div><div class="stat"><div class="pill">🍯 <span id="honey"></span></div><button id="sell">فرۆشتن</button> <button id="press"></button></div>
  <div class="stream" id="stream"></div></div>
 <main id="list"></main>
 </div>
@@ -194,18 +202,14 @@ const combs=cards.map(c=>{const h=c.querySelector(".hive"),a=[];for(let k=0;k<4;
 cards.forEach((card,i)=>card.querySelector(".hive").addEventListener("animationiteration",e=>{if(e.animationName!="fly")return;const a=combs[i];let open=a.filter(c=>c.v<100);if(!open.length){a.forEach(c=>{c.v=0;c.e.style.setProperty("--v","0%")});open=a}const c=open[0];c.v+=50;c.e.style.setProperty("--v",c.v+"%")}));
 const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)));cards.forEach(c=>see.observe(c));
 ["gesturestart","gesturechange","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
-S.manager=false;cards.forEach((_,i)=>bees(i));hud();
+cards.forEach((c,i)=>c.style.setProperty("--h",`hsl(${(45+i*37)%360} 85% 62%)`));S.manager=false;cards.forEach((_,i)=>bees(i));hud();
 let t=0;
 setInterval(()=>{S.honey+=rate()/4;if(S.manager)sell();if(t%2==0)hud();t++;
  if(t%8==0){save();[].forEach((c,i)=>{if(!S.counts[i])return;const r=c.querySelector(".hive").getBoundingClientRect();if(r.top>80&&r.bottom<innerHeight-80)pop("+"+fmt(prod(i)*2),r.x+40+Math.random()*(r.width-80),r.y+70)})}},250);
 addEventListener("pagehide",save);
 </script>
 <div id="gate" class="start"><form id="f">
-<div class="studio" dir="ltr"><b>Rayan</b> Games Studio</div><div class="logo" dir="ltr"><h1>Bee Mountain</h1><small>GAMES</small></div><button type="button" id="go" hidden>چوونەژوورەوە</button>
-<input id="un" placeholder="ناوی یاریزان (a-z, 0-9, _)" autocomplete="username" dir="ltr">
-<input id="em" type="email" placeholder="ئیمەیڵ" autocomplete="email" dir="ltr">
-<input id="pw" type="password" placeholder="وشەی نهێنی (لانیکەم ٨ پیت)" autocomplete="current-password" dir="ltr">
-<button name="in">چوونەژوورەوە</button><button name="up">دروستکردنی ئەکاونت</button><button name="forgot">وشەی نهێنیم لەبیرچووە</button>
+<div class="studio" dir="ltr"><b>Rayan</b> Games Studio</div><div class="logo" dir="ltr"><h1>Bee Mountain</h1><small>GAMES</small></div><button type="button" id="go" hidden><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-3.100-.4-4.5H24v8.500h11.800a10 10 0 0 1-4.400 6.600v5.500h7.100C42.700 36.800 45 31.200 45 24.500z"/><path fill="#34A853" d="M24 46c5.900 0 10.900-2 14.600-5.300l-7.100-5.500a13 13 0 0 1-19.500-7H4.600v5.700A22 22 0 0 0 24 46z"/><path fill="#FBBC05" d="M12 28.200a13 13 0 0 1 0-8.400v-5.700H4.600a22 22 0 0 0 0 19.800z"/><path fill="#EA4335" d="M24 10.700c3.200 0 6.100 1.100 8.400 3.300l6.300-6.300A22 22 0 0 0 4.600 14.100l7.400 5.700a13 13 0 0 1 12-9.100z"/></svg><span>Sign in with Google</span></button>
 <p id="msg" role="status">بارکردن...</p></form></div>
 <script>
 (()=>{const m=document.getElementById("msg"),show=t=>{if(!document.getElementById("gate").hidden)m.textContent=t};
@@ -213,38 +217,35 @@ setTimeout(()=>{if(m.textContent=="بارکردن...")show("بارکردن زۆ�
 </script>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
-// لێرە زانیاری پرۆژەی Firebase ی خۆت دابنێ
 const config={apiKey:"AIzaSyD77uNH31OlAiWhWNFJZX2iTBL1u1Rxs0o",authDomain:"bee-mountain.firebaseapp.com",projectId:"bee-mountain",appId:"1:840654430128:web:161e30c085d2c500180075"};
 const q=id=>document.getElementById(id),say=t=>q("msg").textContent=t;
-if(config.apiKey=="PASTE"){say("سەرەتا زانیاری Firebase لە ناو فایلەکەدا دابنێ.");throw 0}
-const {initializeApp}=await import(V+"app.js");
-const A=await import(V+"auth.js"),D=await import(V+"firestore.js");
-const app=initializeApp(config),auth=A.getAuth(app),db=D.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
-const wait=(p,step)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"timeout: "+step}),15000))]);
-let ready=false,last=0,name="",busy=false;
+let A,D,auth,db;
+try{const [{initializeApp},a,d]=await Promise.all(["app","auth","firestore"].map(n=>import(V+n+".js")));A=a;D=d;
+ const app=initializeApp(config);auth=A.getAuth(app);db=D.initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}
+catch(e){q("gate").classList.remove("start");say("پەیوەندی نەکرا. لاپەڕەکە نوێ بکەرەوە.");throw e}
+const wait=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"timeout"}),15000))]);
+let ready=false,last=0,name="";
 const ref=()=>D.doc(db,"users",auth.currentUser.uid);
 const push=()=>D.updateDoc(ref(),{save:{...S},updatedAt:D.serverTimestamp()});
 window.cloud=()=>{if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
-const username=()=>{const n=q("un").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,16}$/.test(n))throw{code:"name"};return n};
-async function claim(n){const u=D.doc(db,"usernames",n);await D.runTransaction(db,async t=>{if((await t.get(u)).exists())throw{code:"taken"};
- t.set(u,{uid:auth.currentUser.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()})})}
-async function enter(){const d=await wait(D.getDoc(ref()),"database-read");if(!d.exists()){q("gate").classList.remove("start");say("ناوی یاریزان بنووسە و دوگمەی دروستکردن دابگرە.");return}
- name=d.data().username;S=Object.assign(fresh(),d.data().save);ready=true;
+async function create(){
+ const u=auth.currentUser,base=(u.displayName||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,11)||"player";
+ for(let i=0;i<5;i++){const n=base+"_"+Math.floor(1000+Math.random()*9000),ok=await D.runTransaction(db,async t=>{const r=D.doc(db,"usernames",n);if((await t.get(r)).exists())return false;
+  t.set(r,{uid:u.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()});return true});if(ok)return}
+ throw{code:"username"}}
+async function enter(){say("بارکردن...");let d=await wait(D.getDoc(ref()));if(!d.exists()){await wait(create());d=await wait(D.getDoc(ref()))}
+ name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;ready=true;
  document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true}
-const errors={name:"ناوەکە دەبێت ٣ بۆ ١٦ پیتی ئینگلیزی، ژمارە یان _ بێت.",taken:"ئەم ناوە گیراوە.","auth/email-already-in-use":"ئەم ئیمەیڵە پێشتر تۆمار کراوە.","auth/invalid-credential":"ئیمەیڵ یان وشەی نهێنی هەڵەیە.","auth/weak-password":"وشەی نهێنی لاوازە.","auth/invalid-email":"ئیمەیڵەکە دروست نییە.","auth/too-many-requests":"هەوڵی زۆر درا، دواتر تاقی بکەرەوە."};
-const fail=e=>say(errors[e.code]||"هەڵەیەک ڕوویدا: "+(e.code||e.message));
-q("f").onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;say("چاوەڕێ بکە...");
- const act=ev.submitter?.name||"in",em=q("em").value.trim(),pw=q("pw").value;
- try{if(act=="forgot"){await A.sendPasswordResetEmail(auth,em);say("ئەگەر ئەکاونت هەبێت، ئیمەیڵی گەڕاندنەوە نێردرا.")}
- else if(act=="up"){const n=username();if(!auth.currentUser){if(pw.length<8)throw{code:"auth/weak-password"};await wait(A.createUserWithEmailAndPassword(auth,em,pw),"signup")}await wait(claim(n),"database-write");await enter()}
- else{await wait(A.signInWithEmailAndPassword(auth,em,pw),"login");await enter()}}catch(e){fail(e)}busy=false};
-q("me").onclick=()=>{const u=auth.currentUser,id=u.uid;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3><bdi>${name}</bdi></h3><small id="mail"></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${id}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;q("mail").textContent=u.email;q("dlg").showModal();
- q("copy").onclick=()=>navigator.clipboard.writeText(id).then(()=>q("copy").textContent="کۆپی کرا ✓");
+const errors={"auth/unauthorized-domain":"ئەم دۆمەینە لە Firebase زیاد نەکراوە.","auth/operation-not-allowed":"Google لە Firebase چالاک نەکراوە.","auth/popup-blocked":"پەنجەرەکە ڕێگری لێکرا. دووبارە دابگرە.","auth/popup-closed-by-user":"پەنجەرەکە داخرا.","auth/cancelled-popup-request":""};
+const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا: "+(e.code||e.message));q("go").hidden=false};
+const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
+q("go").onclick=()=>{say("");A.signInWithPopup(auth,provider).then(()=>{q("go").hidden=true;return enter()}).catch(fail)};
+q("me").onclick=()=>{const u=auth.currentUser;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3 id="dn"></h3><small><bdi>@${name}</bdi><br><bdi id="mail"></bdi></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${u.uid}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;
+ q("dn").textContent=u.displayName||name;q("mail").textContent=u.email;q("dlg").showModal();
+ q("copy").onclick=()=>navigator.clipboard.writeText(u.uid).then(()=>q("copy").textContent="کۆپی کرا ✓");
  q("out").onclick=async()=>{try{await push()}catch(e){q("out").textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە";return}ready=false;await A.signOut(auth);try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
-q("go").onclick=()=>{q("gate").classList.remove("start");q("go").hidden=true;say("")};
 await auth.authStateReady();
-const login=()=>{say("");q("go").hidden=false};
-if(auth.currentUser){say("بارکردن...");enter().catch(e=>{q("gate").classList.remove("start");fail(e)})}else login();
+if(auth.currentUser)enter().catch(fail);else{say("");q("go").hidden=false}
 </script>
 </body>
 </html>
