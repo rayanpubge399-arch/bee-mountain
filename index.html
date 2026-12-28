@@ -2,8 +2,8 @@
 <html lang="ckb" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>هەنگەوانی شاخ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Bee Mountain</title>
 <meta name="claude:search" content="A Kurdish Sorani idle clicker game about mountain beekeeping. Twenty flower hives with animated bees, honey sales, upgrades, missions, a bee album and gift boxes, set against a spring mountain sky.">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
@@ -89,8 +89,42 @@ header{background:repeating-linear-gradient(92deg,#0000 0 9px,#0003 10px 11px),l
 #gate{position:fixed;inset:0;z-index:50;background:#151517f2;display:grid;place-items:center;padding:16px;overflow:auto}
 #gate form{width:100%;max-width:320px;display:grid;gap:12px;text-align:center;color:#fff}
 #gate input{padding:11px;border-radius:10px;border:2px solid #55565e;background:#27272b;color:#fff;font-size:16px}
+html,body,*{touch-action:pan-y}
+body{-webkit-text-size-adjust:100%;overscroll-behavior:none}
+.bee,.ex{filter:none}
+.card{box-shadow:0 4px 0 #0c0c0e;content-visibility:auto;contain-intrinsic-size:auto 270px}
+.hive{box-shadow:none}
+.hive::before,.jar{box-shadow:none}
+.hive::before{animation:none}
+.cell::before{transition:none}
+.off *{animation-play-state:paused!important}
+.logo b{display:block;font-size:72px;animation:in .6s ease-out}
+.logo h1{font-size:34px;font-weight:900;color:#ffcd05;text-shadow:0 4px 0 #7a5a00;animation:in .8s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(20px) scale(.8)}}
+#gate.start input,#gate.start button[name]{display:none}
+#go{font-size:18px;padding:14px}
+.wing{animation:none}
+.pro{text-align:center}.ava{width:76px;height:76px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#2a2410;background:linear-gradient(#ffe784,#ffa800);border:4px solid #fff3}
+.pro h3{font-size:22px}.pro small{color:#aaabb3;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.stats div{background:#1b1b1e;border:1px solid #47484f;border-radius:12px;padding:8px 2px;font-weight:900}
+.pro button{width:100%;margin-top:10px}#out{background:#e5484d;color:#fff;box-shadow:0 5px #8c2327}
+#gate{background:#191919}
+#gate.start{padding:24px 24px calc(36px + env(safe-area-inset-bottom,0px))}
+#gate.start form{height:100%;grid-template-rows:1fr auto auto;gap:14px}
+.logo{align-self:center;width:max-content;max-width:100%;margin:auto}
+.logo h1{font-family:Fredoka,system-ui,sans-serif;font-size:clamp(34px,11vw,48px);font-weight:700;color:#fff;text-shadow:none;line-height:1.1;white-space:nowrap}
+.logo small{display:block;font-family:Fredoka,system-ui,sans-serif;font-size:14px;letter-spacing:.45em;text-align:right;color:#ffcd05}
+#go{width:100%;height:54px;padding:0;border-radius:27px;background:#ffcd05;color:#191919;box-shadow:none;font-size:17px;animation:in .4s ease-out}
+#go:active{transform:scale(.97)}
+#msg{min-height:22px;font-size:13px;color:#999}
+#gate.start #msg{display:none}
+.studio{font-family:Fredoka,system-ui,sans-serif;font-size:19px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding-top:env(safe-area-inset-top,0px);white-space:nowrap}
+.studio b{color:#ffcd05;font-weight:700}
+.studio::after{content:'';display:block;width:48px;height:3px;border-radius:3px;background:#ffcd05;margin:8px auto 0}
+#gate.start form{grid-template-rows:auto 1fr auto auto}
 </style>
-</head>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"></head>
 <body>
 <svg width="0" height="0" style="position:absolute"><radialGradient id="sh" cx=".35" cy=".3" r=".75"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#2a0f00" stop-opacity=".65"/></radialGradient><symbol id="b" viewBox="0 0 40 34">
 <g class="wing" fill="#fff" fill-opacity=".85" stroke="#5b86a6"><path d="M19 14C6 8 8-4 16 1s6 9 3 13z"/><path d="M21 14C22 0 34-2 33 6s-7 8-12 8z"/></g>
@@ -132,7 +166,7 @@ const cards=names.map((n,i)=>{const c=document.createElement("section");c.classN
  h.onpointerdown=e=>tap(e.clientX,e.clientY);
  h.onkeydown=e=>{if(e.key=="Enter"){const r=h.getBoundingClientRect();tap(r.x+r.width/2,r.y+60)}};
  $("list").append(c);return c});
-function bees(i){const h=cards[i].querySelector(".hive"),n=Math.min(10,S.counts[i]);h.querySelector(".lock").hidden=n>0;
+function bees(i){const h=cards[i].querySelector(".hive"),n=Math.min(4,S.counts[i]);h.querySelector(".lock").hidden=n>0;
  for(let b=h.querySelectorAll(".bee").length;b<n;b++){const e=document.createElement("span");e.className="bee";
  e.style.cssText=`left:${6+(b*31+i*13)%82}%;top:${10+(b*43)%85}px;--d:${1.6+(b%5)*.45}s;animation-delay:-${b*.63}s;--c:hsl(${(45+i*37)%360} 92% 58%)`;
  const r=b%2?1:-1;e.style.setProperty("--x",r*460+"px");e.style.setProperty("--s",r);e.style.setProperty("--y",(b%3-1)*45+"px");e.innerHTML='<svg><use href="#b"/></svg>';h.append(e)}}
@@ -157,20 +191,26 @@ $("gift").onclick=()=>{const g=Math.max(100,rate()*30);S.coins+=g;$("gift").hidd
 setInterval(()=>$("gift").hidden=false,90000);
 for(let i=0;i<6;i++){const j=document.createElement("div");j.className="jar";j.style.animationDelay=`-${i*8/6}s`;$("stream").append(j)}
 const combs=cards.map(c=>{const h=c.querySelector(".hive"),a=[];for(let k=0;k<4;k++)for(let x=0;x<10;x++){const e=document.createElement("u");e.className="cell";e.style.left=(x*42+(k%2?0:21)-16)+"px";e.style.top=(5+k*36)+"px";h.prepend(e);a.push({e,v:0})}return a});
-setInterval(()=>combs.forEach((a,i)=>{const n=Math.min(10,S.counts[i]);if(!n)return;for(let j=0;j<Math.ceil(n/3);j++){const open=a.filter(c=>c.v<100);if(!open.length){a.forEach(c=>{c.v=0;c.e.style.setProperty("--v","0%")});return}const c=open[Math.random()*open.length|0];c.v+=50;c.e.style.setProperty("--v",c.v+"%")}}),600);
+cards.forEach((card,i)=>card.querySelector(".hive").addEventListener("animationiteration",e=>{if(e.animationName!="fly")return;const a=combs[i];let open=a.filter(c=>c.v<100);if(!open.length){a.forEach(c=>{c.v=0;c.e.style.setProperty("--v","0%")});open=a}const c=open[0];c.v+=50;c.e.style.setProperty("--v",c.v+"%")}));
+const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)));cards.forEach(c=>see.observe(c));
+["gesturestart","gesturechange","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 S.manager=false;cards.forEach((_,i)=>bees(i));hud();
 let t=0;
-setInterval(()=>{S.honey+=rate()/10;if(S.manager)sell();hud();t++;
- if(t%20==0){save();cards.forEach((c,i)=>{if(!S.counts[i])return;const r=c.querySelector(".hive").getBoundingClientRect();if(r.top>80&&r.bottom<innerHeight-80)pop("+"+fmt(prod(i)*2),r.x+40+Math.random()*(r.width-80),r.y+70)})}},100);
+setInterval(()=>{S.honey+=rate()/4;if(S.manager)sell();if(t%2==0)hud();t++;
+ if(t%8==0){save();[].forEach((c,i)=>{if(!S.counts[i])return;const r=c.querySelector(".hive").getBoundingClientRect();if(r.top>80&&r.bottom<innerHeight-80)pop("+"+fmt(prod(i)*2),r.x+40+Math.random()*(r.width-80),r.y+70)})}},250);
 addEventListener("pagehide",save);
 </script>
-<div id="gate"><form id="f">
-<h1>🐝 هەنگەوانی شاخ</h1>
+<div id="gate" class="start"><form id="f">
+<div class="studio" dir="ltr"><b>Rayan</b> Games Studio</div><div class="logo" dir="ltr"><h1>Bee Mountain</h1><small>GAMES</small></div><button type="button" id="go" hidden>چوونەژوورەوە</button>
 <input id="un" placeholder="ناوی یاریزان (a-z, 0-9, _)" autocomplete="username" dir="ltr">
 <input id="em" type="email" placeholder="ئیمەیڵ" autocomplete="email" dir="ltr">
 <input id="pw" type="password" placeholder="وشەی نهێنی (لانیکەم ٨ پیت)" autocomplete="current-password" dir="ltr">
 <button name="in">چوونەژوورەوە</button><button name="up">دروستکردنی ئەکاونت</button><button name="forgot">وشەی نهێنیم لەبیرچووە</button>
-<p id="msg" role="status">چاوەڕێ بکە...</p></form></div>
+<p id="msg" role="status">بارکردن...</p></form></div>
+<script>
+(()=>{const m=document.getElementById("msg"),show=t=>{if(!document.getElementById("gate").hidden)m.textContent=t};
+setTimeout(()=>{if(m.textContent=="بارکردن...")show("بارکردن زۆری خایاند. ئینتەرنێت بپشکنە و لاپەڕەکە نوێ بکەرەوە.")},20000)})();
+</script>
 <script type="module">
 const V="https://www.gstatic.com/firebasejs/10.12.2/firebase-";
 // لێرە زانیاری پرۆژەی Firebase ی خۆت دابنێ
@@ -179,7 +219,8 @@ const q=id=>document.getElementById(id),say=t=>q("msg").textContent=t;
 if(config.apiKey=="PASTE"){say("سەرەتا زانیاری Firebase لە ناو فایلەکەدا دابنێ.");throw 0}
 const {initializeApp}=await import(V+"app.js");
 const A=await import(V+"auth.js"),D=await import(V+"firestore.js");
-const app=initializeApp(config),auth=A.getAuth(app),db=D.getFirestore(app);
+const app=initializeApp(config),auth=A.getAuth(app),db=D.initializeFirestore(app,{experimentalAutoDetectLongPolling:true});
+const wait=(p,step)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"timeout: "+step}),15000))]);
 let ready=false,last=0,name="",busy=false;
 const ref=()=>D.doc(db,"users",auth.currentUser.uid);
 const push=()=>D.updateDoc(ref(),{save:{...S},updatedAt:D.serverTimestamp()});
@@ -187,7 +228,7 @@ window.cloud=()=>{if(ready&&Date.now()-last>15000){last=Date.now();push().catch(
 const username=()=>{const n=q("un").value.trim().toLowerCase();if(!/^[a-z0-9_]{3,16}$/.test(n))throw{code:"name"};return n};
 async function claim(n){const u=D.doc(db,"usernames",n);await D.runTransaction(db,async t=>{if((await t.get(u)).exists())throw{code:"taken"};
  t.set(u,{uid:auth.currentUser.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()})})}
-async function enter(){const d=await D.getDoc(ref());if(!d.exists()){say("ناوی یاریزان بنووسە و دوگمەی دروستکردن دابگرە.");return}
+async function enter(){const d=await wait(D.getDoc(ref()),"database-read");if(!d.exists()){q("gate").classList.remove("start");say("ناوی یاریزان بنووسە و دوگمەی دروستکردن دابگرە.");return}
  name=d.data().username;S=Object.assign(fresh(),d.data().save);ready=true;
  document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true}
 const errors={name:"ناوەکە دەبێت ٣ بۆ ١٦ پیتی ئینگلیزی، ژمارە یان _ بێت.",taken:"ئەم ناوە گیراوە.","auth/email-already-in-use":"ئەم ئیمەیڵە پێشتر تۆمار کراوە.","auth/invalid-credential":"ئیمەیڵ یان وشەی نهێنی هەڵەیە.","auth/weak-password":"وشەی نهێنی لاوازە.","auth/invalid-email":"ئیمەیڵەکە دروست نییە.","auth/too-many-requests":"هەوڵی زۆر درا، دواتر تاقی بکەرەوە."};
@@ -195,11 +236,15 @@ const fail=e=>say(errors[e.code]||"هەڵەیەک ڕوویدا: "+(e.code||e.mes
 q("f").onsubmit=async ev=>{ev.preventDefault();if(busy)return;busy=true;say("چاوەڕێ بکە...");
  const act=ev.submitter?.name||"in",em=q("em").value.trim(),pw=q("pw").value;
  try{if(act=="forgot"){await A.sendPasswordResetEmail(auth,em);say("ئەگەر ئەکاونت هەبێت، ئیمەیڵی گەڕاندنەوە نێردرا.")}
- else if(act=="up"){const n=username();if(!auth.currentUser){if(pw.length<8)throw{code:"auth/weak-password"};await A.createUserWithEmailAndPassword(auth,em,pw)}await claim(n);await enter()}
- else{await A.signInWithEmailAndPassword(auth,em,pw);await enter()}}catch(e){fail(e)}busy=false};
-q("me").onclick=()=>{q("body").innerHTML=`<p>ناو: <bdi>${name}</bdi></p><p>ID: <bdi style="font-size:11px">${auth.currentUser.uid}</bdi></p><button id="out">چوونەدەرەوە</button>`;q("dlg").showModal();
+ else if(act=="up"){const n=username();if(!auth.currentUser){if(pw.length<8)throw{code:"auth/weak-password"};await wait(A.createUserWithEmailAndPassword(auth,em,pw),"signup")}await wait(claim(n),"database-write");await enter()}
+ else{await wait(A.signInWithEmailAndPassword(auth,em,pw),"login");await enter()}}catch(e){fail(e)}busy=false};
+q("me").onclick=()=>{const u=auth.currentUser,id=u.uid;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3><bdi>${name}</bdi></h3><small id="mail"></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${id}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;q("mail").textContent=u.email;q("dlg").showModal();
+ q("copy").onclick=()=>navigator.clipboard.writeText(id).then(()=>q("copy").textContent="کۆپی کرا ✓");
  q("out").onclick=async()=>{try{await push()}catch(e){q("out").textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە";return}ready=false;await A.signOut(auth);try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
-await auth.authStateReady();say("");if(auth.currentUser)enter().catch(fail);
+q("go").onclick=()=>{q("gate").classList.remove("start");q("go").hidden=true;say("")};
+await auth.authStateReady();
+const login=()=>{say("");q("go").hidden=false};
+if(auth.currentUser){say("بارکردن...");enter().catch(e=>{q("gate").classList.remove("start");fail(e)})}else login();
 </script>
 </body>
 </html>
