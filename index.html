@@ -204,7 +204,7 @@ let view="";
 function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>${t}: ${fmt(Math.min(f(),g))}/${fmt(g)} <button data-k="${k}" ${S.done[k]||f()<g?"disabled":""}>${S.done[k]?"✓":"💎10"}</button></p>`).join(""):names.map((n,i)=>`<p>${S.counts[i]?flowers[i]+" هەنگی "+n+" ("+S.counts[i]+")":"❔ نەدۆزراوەتەوە"}</p>`).join("");if(!$("dlg").open)$("dlg").showModal()}
 $("body").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.done[k]=1;S.gems+=10;show("q");hud();save()};
 $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").onclick=()=>$("dlg").close();
-function hud(){$("coins").textContent=fmt(S.coins);$("gems").textContent=S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
+function hud(){if(window.vip){S.coins=1e100;S.gems=999999}$("coins").textContent=window.vip?"∞":fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
  $("press").textContent=`گوشەر ${S.press} ⬆ ${fmt(prCost())}`;$("press").disabled=S.coins<prCost();
  cards.forEach((c,i)=>{const b=c.querySelector("button"),p=cost(i),k=S.counts[i],next=[10,25,50,100].find(m=>k<m);b.textContent="🐝 "+fmt(p);b.disabled=S.coins<p;
@@ -246,13 +246,14 @@ try{const [{initializeApp},a,d]=await Promise.all(["app","auth","firestore"].map
 catch(e){q("gate").classList.remove("start");say("پەیوەندی نەکرا. لاپەڕەکە نوێ بکەرەوە.");throw e}
 const wait=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:"timeout"}),15000))]);
 let ready=false,last=0,name="";
+const VIP="prwqPRlxnRTJHiGsP1sjU2Bv8U13",tick='<svg width="20" height="20" viewBox="0 0 24 24" style="vertical-align:-4px" aria-label="Verified"><path fill="#1d9bf0" d="M12 1l2.600 2.300 3.500-.3 .8 3.400 3 1.800-1.400 3.200 1.400 3.200-3 1.800-.8 3.400-3.500-.3L12 23l-2.600-2.300-3.500.3-.8-3.400-3-1.800 1.400-3.200-1.400-3.200 3-1.800.8-3.400 3.500.3z"/><path d="M7.500 12l3 3 6-6" fill="none" stroke="#fff" stroke-width="2.500"/></svg>';
 const ref=()=>D.doc(db,"users",auth.currentUser.uid);
 const push=()=>D.updateDoc(ref(),{save:{...S},updatedAt:D.serverTimestamp()});
 let lastTop=0;
-const rank=()=>{if(!ready||Date.now()-lastTop<60000)return;lastTop=Date.now();D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.sold||0),level:S.lv}).catch(()=>{})};
+const rank=()=>{if(!ready||window.vip||Date.now()-lastTop<60000)return;lastTop=Date.now();D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.sold||0),level:S.lv}).catch(()=>{})};
 q("top").onclick=async()=>{const b=q("body");b.innerHTML="<h3>🏆 تۆپ یاریزانان</h3><p>بارکردن...</p>";if(!q("dlg").open)q("dlg").showModal();
- try{const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(20))));b.querySelector("p").textContent=r.empty?"هێشتا کەس نییە.":"ڕیزبەندی بەپێی پارەی فرۆشتن";
-  r.docs.forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
+ try{const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(21))));b.querySelector("p").textContent=r.empty?"هێشتا کەس نییە.":"ڕیزبەندی بەپێی پارەی فرۆشتن";
+  const own=document.createElement("div");own.className="lb mine";own.innerHTML=`<bdi>👑</bdi><bdi>Rayan ${tick}</bdi><bdi>خاوەنی یاری</bdi>`;b.append(own);r.docs.filter(d=>d.id!==VIP).slice(0,20).forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
  catch(e){b.querySelector("p").textContent="خشتەکە نەکرایەوە. Rules ـی Firebase نوێ بکەرەوە."}};
 window.cloud=()=>{rank();if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
 async function create(){
@@ -261,14 +262,14 @@ async function create(){
   t.set(r,{uid:u.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()});return true});if(ok)return}
  throw{code:"username"}}
 async function enter(){say("بارکردن...");let d=await wait(D.getDoc(ref()));if(!d.exists()){await wait(create());d=await wait(D.getDoc(ref()))}
- name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;ready=true;
+ name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;window.vip=auth.currentUser.uid===VIP;ready=true;
  document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true;rank()}
 const errors={"auth/unauthorized-domain":"ئەم دۆمەینە لە Firebase زیاد نەکراوە.","auth/operation-not-allowed":"Google لە Firebase چالاک نەکراوە.","auth/popup-blocked":"پەنجەرەکە ڕێگری لێکرا. دووبارە دابگرە.","auth/popup-closed-by-user":"پەنجەرەکە داخرا.","auth/cancelled-popup-request":""};
 const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا: "+(e.code||e.message));q("go").hidden=false};
 const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
 q("go").onclick=()=>{say("");A.signInWithPopup(auth,provider).then(()=>{q("go").hidden=true;return enter()}).catch(fail)};
 q("me").onclick=()=>{const u=auth.currentUser;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3 id="dn"></h3><small><bdi>@${name}</bdi><br><bdi id="mail"></bdi></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${u.uid}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;
- q("dn").textContent=u.displayName||name;q("mail").textContent=u.email;q("dlg").showModal();
+ q("dn").textContent=u.displayName||name;if(window.vip)q("dn").insertAdjacentHTML("beforeend"," "+tick);q("mail").textContent=u.email;q("dlg").showModal();
  q("copy").onclick=()=>navigator.clipboard.writeText(u.uid).then(()=>q("copy").textContent="کۆپی کرا ✓");
  q("out").onclick=async()=>{try{await push()}catch(e){q("out").textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە";return}ready=false;await A.signOut(auth);try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 await auth.authStateReady();
