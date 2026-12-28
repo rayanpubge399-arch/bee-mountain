@@ -147,6 +147,11 @@ main{counter-reset:none}
 @keyframes fly{0%,100%{transform:translate(0,0) scaleX(var(--s))}18%{transform:translate(46px,-10px) scaleX(1)}19%,36%{transform:translate(46px,-10px) scaleX(-1)}37%{transform:translate(-28px,18px) scaleX(-1)}38%,54%{transform:translate(-28px,18px) scaleX(1)}68%{transform:translate(var(--x),var(--y)) scaleX(var(--s))}72%{transform:translate(var(--x),var(--y)) scaleX(calc(var(--s)*-1))}90%{transform:translate(0,0) scaleX(calc(var(--s)*-1))}}
 .ava{overflow:hidden}.ava img{width:100%;height:100%;object-fit:cover}
 .top button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.jar{left:0}@keyframes roll{from{transform:translateX(-34px)}to{transform:translateX(470px)}}
+.lb{cursor:pointer}.who{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
+.mini{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#ffcd05;color:#2a2410}.mini img{width:100%;height:100%;object-fit:cover}
+.val{font-size:13px;text-align:end}
+.nick{width:100%;margin-top:10px;padding:10px;border-radius:10px;border:2px solid #55565e;background:#1b1b1e;color:#fff;font-size:16px;text-align:center;-webkit-user-select:text;user-select:text}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bee Mountain"></head>
 <body>
@@ -171,7 +176,7 @@ const flowers=[..."🌼🌺🌼🪻🌷🌹🌸🌺🌿🌳🌱🌻🍎🍃🍇�
 const fresh=()=>({bonus:1,honey:0,coins:5000,gems:25,manager:false,boostUntil:0,counts:names.map((_,i)=>i?0:1),lv:1,press:0,taps:0,sold:0,done:[0,0,0]});
 let S=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){if(o.stages)o.counts=o.stages.map(s=>s.count);if(!o.bonus)o.coins=(o.coins||0)+5000;S=Object.assign(S,o);delete S.stages}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.cloud&&window.cloud()};
+let saving;const save=()=>{saving=saving||setTimeout(()=>{saving=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}window.cloud&&window.cloud()},800)};
 const fmt=n=>{const u=["","K","M","B","T","Qa","Qi"];let i=0;while(n>=1000&&i<6){n/=1000;i++}return i?n.toFixed(1)+u[i]:Math.floor(n)};
 const bonus=i=>2**[10,25,50,100].filter(m=>S.counts[i]>=m).length;
 const boost=()=>Date.now()<S.boostUntil?2:1;
@@ -209,11 +214,12 @@ let view="";
 function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>${t}: ${fmt(Math.min(f(),g))}/${fmt(g)} <button data-k="${k}" ${S.done[k]||f()<g?"disabled":""}>${S.done[k]?"✓":"💎10"}</button></p>`).join(""):names.map((n,i)=>`<p>${S.counts[i]?flowers[i]+" هەنگی "+n+" ("+S.counts[i]+")":"❔ نەدۆزراوەتەوە"}</p>`).join("");if(!$("dlg").open)$("dlg").showModal()}
 $("body").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.done[k]=1;S.gems+=10;show("q");hud();save()};
 $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").onclick=()=>$("dlg").close();
+const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 function hud(){if(window.vip){if(!(S.coins<1e50))S.coins=8e14;window.peak=Math.max(window.peak||8e14,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
  $("press").textContent=`گوشەر ${S.press} ⬆ ${fmt(prCost())}`;$("press").disabled=S.coins<prCost();
- cards.forEach((c,i)=>{const b=c.querySelector("button"),p=cost(i),k=S.counts[i],next=[10,25,50,100].find(m=>k<m);b.textContent="🐝 "+fmt(p);b.disabled=S.coins<p;
-  c.querySelector("small").textContent=`${k} هەنگ | ${fmt(prod(i))}/چرکە | x${bonus(i)}`;c.querySelector(".bar i").style.width=(next?k/next*100:100)+"%"});
+ cards.forEach((c,i)=>{const b=c.querySelector("button"),p=cost(i),k=S.counts[i],next=[10,25,50,100].find(m=>k<m);put(b,"🐝 "+fmt(p));b.disabled=S.coins<p;
+  put(c.querySelector("small"),`${k} هەنگ | ${fmt(prod(i))}/چرکە | x${bonus(i)}`);c.querySelector(".bar i").style.width=(next?k/next*100:100)+"%"});
  const l=Math.ceil((S.boostUntil-Date.now())/1000);$("boost").textContent=l>0?`x2 (${l}ث)`:"x2 💎5";$("boost").disabled=l>0||S.gems<5;
  $("mgr").classList.toggle("on",S.manager)}
 $("sell").onclick=()=>{const g=sell();if(g){pop("+"+fmt(g)+" 🪙");hud();save()}};
@@ -255,11 +261,22 @@ const VIP="prwqPRlxnRTJHiGsP1sjU2Bv8U13",tick='<svg width="20" height="20" viewB
 const ref=()=>D.doc(db,"users",auth.currentUser.uid);
 const push=()=>D.updateDoc(ref(),{save:{...S},updatedAt:D.serverTimestamp()});
 let lastTop=0;
-const rank=()=>{if(!ready||window.vip||Date.now()-lastTop<60000)return;lastTop=Date.now();D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.sold||0),level:S.lv}).catch(()=>{})};
-q("top").onclick=async()=>{const b=q("body");b.innerHTML="<h3>🏆 تۆپ یاریزانان</h3><p>بارکردن...</p>";if(!q("dlg").open)q("dlg").showModal();
- try{const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(21))));b.querySelector("p").textContent=r.empty?"هێشتا کەس نییە.":"ڕیزبەندی بەپێی پارەی فرۆشتن";
-  const own=document.createElement("div");own.className="lb mine";own.innerHTML=`<bdi>👑</bdi><bdi>Rayan ${tick}</bdi><bdi></bdi>`;b.append(own);r.docs.filter(d=>d.id!==VIP).slice(0,20).forEach((d,k)=>{const v=d.data(),row=document.createElement("div");row.className="lb"+(d.id==auth.currentUser.uid?" mine":"");for(const t of [["🥇","🥈","🥉"][k]||k+1,v.name,"🪙 "+fmt(v.score)]){const c=document.createElement("bdi");c.textContent=t;row.append(c)}b.append(row)})}
- catch(e){b.querySelector("p").textContent="خشتەکە نەکرایەوە. Rules ـی Firebase نوێ بکەرەوە."}};
+const rank=()=>{if(!ready||Date.now()-lastTop<60000)return;lastTop=Date.now();return D.setDoc(D.doc(db,"leaderboard",auth.currentUser.uid),{name,score:Math.floor(S.coins),level:S.lv,bees:S.counts.reduce((x,y)=>x+y,0),photo:S.photo||"",nick:S.nick||""}).catch(()=>{})};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n};
+const face=(v,cls)=>{const a=el("div",cls,(v.nick||v.name||"?").charAt(0).toUpperCase());if(typeof v.photo=="string"&&v.photo.startsWith("data:image/")){const im=new Image();im.src=v.photo;im.alt="";a.replaceChildren(im)}return a};
+function profile(v,owner){const b=q("body"),p=el("div","pro"),h=el("h3","",v.nick||(owner?"Rayan":v.name)),st=el("div","stats"),back=el("button","","➜ گەڕانەوە");
+ if(owner)h.insertAdjacentHTML("beforeend"," "+tick);
+ for(const [i,n,l] of [["⭐",v.level,"ئاست"],["🐝",v.bees??"-","هەنگ"],["🪙",fmt(v.score),"پارە"]]){const d=el("div","",i+" "+n);d.append(el("br",""),el("small","",l));st.append(d)}
+ back.onclick=board;p.append(face(v,"ava"),h,st,back);b.replaceChildren(p)}
+async function board(){const b=q("body");b.innerHTML="<h3>🏆 تۆپ یاریزانان</h3><p>بارکردن...</p>";if(!q("dlg").open)q("dlg").showModal();
+ try{lastTop=0;await rank()?.catch(()=>{});
+  const r=await wait(D.getDocs(D.query(D.collection(db,"leaderboard"),D.orderBy("score","desc"),D.limit(21))));b.querySelector("p").textContent="دەست لە ناوێک بدە بۆ بینینی پڕۆفایل";
+  const add=(v,pos,mine,owner)=>{const row=el("div","lb"+(mine?" mine":"")),mid=el("div","who"),nm=el("bdi","",(v.nick||(owner?"Rayan":v.name))+" ");if(owner)nm.insertAdjacentHTML("beforeend",tick);mid.append(face(v,"mini"),nm);
+   const val=el("div","val","🪙 "+fmt(v.score));val.append(el("small","","⭐ ئاست "+v.level));row.append(el("bdi","",pos),mid,val);row.tabIndex=0;row.setAttribute("role","button");row.onclick=()=>profile(v,owner);b.append(row)};
+  const own=r.docs.find(d=>d.id===VIP);if(own)add(own.data(),"👑",auth.currentUser.uid===VIP,true);
+  r.docs.filter(d=>d.id!==VIP).slice(0,20).forEach((d,k)=>add(d.data(),["🥇","🥈","🥉"][k]||k+1,d.id===auth.currentUser.uid,false))}
+ catch(e){b.querySelector("p").textContent="خشتەکە نەکرایەوە: "+(e.code||e.message)}}
+q("top").onclick=board;
 window.cloud=()=>{rank();if(ready&&Date.now()-last>15000){last=Date.now();push().catch(()=>pop("پاشەکەوت نەکرا"))}};
 async function create(){
  const u=auth.currentUser,base=(u.displayName||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,11)||"player";
@@ -274,12 +291,17 @@ const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا:
 const provider=new A.GoogleAuthProvider();provider.setCustomParameters({prompt:"select_account"});
 q("go").onclick=()=>{say("");A.signInWithPopup(auth,provider).then(()=>{q("go").hidden=true;return enter()}).catch(fail)};
 q("me").onclick=()=>{const u=auth.currentUser;q("body").innerHTML=`<div class="pro"><div class="ava">${name.charAt(0).toUpperCase()}</div><h3 id="dn"></h3><small><bdi>@${name}</bdi><br><bdi id="mail"></bdi></small><div class="stats"><div>⭐ ${S.lv}<br><small>ئاست</small></div><div>🐝 ${S.counts.reduce((x,y)=>x+y,0)}<br><small>هەنگ</small></div><div>🪙 ${fmt(S.coins)}<br><small>پارە</small></div></div><small>ID: <bdi>${u.uid}</bdi></small><button id="copy">کۆپیکردنی ID</button><button id="out">چوونەدەرەوە</button></div>`;
- q("dn").textContent=u.displayName||name;if(window.vip)q("dn").insertAdjacentHTML("beforeend"," "+tick);q("mail").textContent=u.email;q("dlg").showModal();
+ q("dn").textContent=S.nick||u.displayName||name;if(window.vip)q("dn").insertAdjacentHTML("beforeend"," "+tick);q("mail").textContent=u.email;q("dlg").showModal();
  const ava=q("body").querySelector(".ava"),show=()=>{if(!S.photo)return;const im=new Image();im.src=S.photo;im.alt="";ava.replaceChildren(im)};show();
  const file=document.createElement("input");file.type="file";file.accept="image/*";file.hidden=true;
  const pick=document.createElement("button");pick.textContent="📷 دانانی وێنە";pick.onclick=()=>file.click();q("copy").before(pick,file);
  file.onchange=async()=>{const f=file.files[0];if(!f)return;try{const bm=await createImageBitmap(f),c=document.createElement("canvas"),m=Math.min(bm.width,bm.height);c.width=c.height=160;
-  c.getContext("2d").drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL("image/jpeg",.8);show();await wait(push());pick.textContent="وێنەکە پاشەکەوت کرا ✓"}catch(e){pick.textContent="وێنەکە پاشەکەوت نەکرا، دووبارە هەوڵ بدە"}};
+  c.getContext("2d").drawImage(bm,(bm.width-m)/2,(bm.height-m)/2,m,m,0,0,160,160);S.photo=c.toDataURL("image/jpeg",.8);show();await wait(push());lastTop=0;rank();pick.textContent="وێنەکە پاشەکەوت کرا ✓"}catch(e){pick.textContent="وێنەکە پاشەکەوت نەکرا، دووبارە هەوڵ بدە"}};
+ const nm=el("input","nick");nm.maxLength=16;nm.placeholder="ناوی نوێ";nm.value=S.nick||"";
+ const sv=el("button","","✏️ گۆڕینی ناو");q("copy").before(nm,sv);
+ sv.onclick=async()=>{const v=nm.value.replace(/[✓✔☑✅]/g,"").trim();if(v.length<2){sv.textContent="ناوەکە لانیکەم ٢ پیت بێت";return}
+  S.nick=v;q("dn").textContent=v;if(window.vip)q("dn").insertAdjacentHTML("beforeend"," "+tick);
+  try{await wait(push());lastTop=0;rank();sv.textContent="ناوەکە گۆڕدرا ✓"}catch(e){sv.textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە"}};
  q("copy").onclick=()=>navigator.clipboard.writeText(u.uid).then(()=>q("copy").textContent="کۆپی کرا ✓");
  q("out").onclick=async()=>{try{await push()}catch(e){q("out").textContent="پاشەکەوت نەکرا، دووبارە هەوڵ بدە";return}ready=false;await A.signOut(auth);try{localStorage.removeItem(KEY)}catch(e){}location.reload()}};
 await auth.authStateReady();
