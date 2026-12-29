@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Bee Mountain</title>
+<title>Bee Mountain — Rayan Games Studio | هەنگەوانی شاخ</title><meta name="description" content="Bee Mountain: یاریی هەنگ و هەنگوین بە کوردی لە Rayan Games Studio. هەنگ بکڕە، هەنگوین بفرۆشە و ببە تۆپ یاریزان.">
 <meta name="claude:search" content="A Kurdish Sorani idle clicker game about mountain beekeeping. Twenty flower hives with animated bees, honey sales, upgrades, missions, a bee album and gift boxes, set against a spring mountain sky.">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@500;800;900&display=swap" rel="stylesheet">
 <style>
@@ -240,6 +240,8 @@ function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>$
 $("body").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.done[k]=1;S.gems+=10;show("q");hud();save()};
 $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").onclick=()=>$("dlg").close();
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+function away(){const now=Date.now(),sec=Math.min(86400,(now-(S.seen||now))/1000);S.seen=now;if(sec<60)return;const g=Math.floor(rate()/boost()*sec*price());if(!g)return;S.coins+=g;
+ const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);$("body").textContent=`🐝 لە کاتی نەبوونتدا (${h} کاتژمێر و ${m} خولەک) هەنگەکانت 🪙 ${fmt(g)} یان کۆکردەوە`;if(!$("dlg").open)$("dlg").showModal()}
 function hud(){if(window.vip){if(!(S.coins<1e50))S.coins=8e14;window.peak=Math.max(window.peak||8e14,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
  $("press").textContent=`گوشەر ${S.press} ⬆ ${fmt(prCost())}`;$("press").disabled=S.coins<prCost();
@@ -287,7 +289,7 @@ const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("
 ["gesturestart","gesturechange","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 cards.forEach((c,i)=>c.style.setProperty("--h",`hsl(${(45+i*37)%360} 85% 62%)`));S.manager=false;cards.forEach((_,i)=>bees(i));hud();
 let t=0;
-setInterval(()=>{S.honey+=rate()/4;if(S.manager)sell();if(t%2==0)hud();t++;
+setInterval(()=>{if(window.live)away();S.honey+=rate()/4;if(S.manager)sell();if(t%2==0)hud();t++;
  if(t%8==0){save();[].forEach((c,i)=>{if(!S.counts[i])return;const r=c.querySelector(".hive").getBoundingClientRect();if(r.top>80&&r.bottom<innerHeight-80)pop("+"+fmt(prod(i)*2),r.x+40+Math.random()*(r.width-80),r.y+70)})}},250);
 addEventListener("pagehide",save);
 </script>
@@ -346,7 +348,7 @@ async function create(){
   t.set(r,{uid:u.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()});return true});if(ok)return}
  throw{code:"username"}}
 async function enter(){say("بارکردن...");let d=await wait(D.getDoc(ref()));if(!d.exists()){await wait(create());d=await wait(D.getDoc(ref()))}
- name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;window.vip=auth.currentUser.uid===VIP;ready=true;
+ name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;window.vip=auth.currentUser.uid===VIP;ready=true;away();window.live=true;
  document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true;rank();listen()}
 const errors={"auth/unauthorized-domain":"ئەم دۆمەینە لە Firebase زیاد نەکراوە.","auth/operation-not-allowed":"Google لە Firebase چالاک نەکراوە.","auth/popup-blocked":"پەنجەرەکە ڕێگری لێکرا. دووبارە دابگرە.","auth/popup-closed-by-user":"پەنجەرەکە داخرا.","auth/cancelled-popup-request":""};
 const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا: "+(e.code||e.message));q("go").hidden=false};
