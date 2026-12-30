@@ -174,6 +174,8 @@ main{counter-reset:none}
 .gain.go{animation:gain 1.600s ease-out}@keyframes gain{15%{opacity:1}to{opacity:0;transform:translateY(-22px)}}
 .hive{background:#1b1b20}.hive canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hive::before,.hive::after{display:none}
+.card.legend{border:3px solid #ffd21f;background:linear-gradient(160deg,#4a1a6b,#1a1030 55%,#5a3a00);animation:aura 1.800s ease-in-out infinite alternate}
+.legend h2{color:#ffd21f}@keyframes aura{from{box-shadow:0 0 6px #ffd21f}to{box-shadow:0 0 22px #ff9d00}}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bee Mountain"></head>
 <body>
@@ -200,8 +202,9 @@ main{counter-reset:none}
 <dialog id="dlg"><div id="body"></div><button id="close">داخستن</button></dialog>
 <script>
 const KEY="bee_factory_ku_save",$=id=>document.getElementById(id);
-const names="نێرگز,گوڵاڵە,بەیبوون,وەنەوشە,هەڵاڵە,گوڵەباخ,بادەم,هەنار,گەزۆ,بەڕوو,پونگە,گوڵەبەڕۆژە,سێو,هەنجیر,ترێ,زەعفەران,شلێر,ڕێواس,چنوور,شاهەنگ".split(",");
+const names="نێرگز,گوڵاڵە,بەیبوون,وەنەوشە,هەڵاڵە,گوڵەباخ,بادەم,هەنار,گەزۆ,بەڕوو,پونگە,گوڵەبەڕۆژە,سێو,هەنجیر,ترێ,زەعفەران,شلێر,ڕێواس,چنوور,شاهەنگ,سیمرخ".split(",");
 const flowers=[..."🌼🌺🌼🪻🌷🌹🌸🌺🌿🌳🌱🌻🍎🍃🍇🪷🌷🌿💐👑"];
+flowers.push("✨");
 const fresh=()=>({bonus:1,honey:0,coins:5000,gems:25,manager:false,boostUntil:0,counts:names.map((_,i)=>i?0:1),lv:1,press:0,taps:0,sold:0,done:[0,0,0]});
 let S=fresh();
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o){if(o.stages)o.counts=o.stages.map(s=>s.count);if(!o.bonus)o.coins=(o.coins||0)+5000;S=Object.assign(S,o);delete S.stages}}catch(e){}
@@ -209,9 +212,9 @@ let saving;const save=()=>{saving=saving||setTimeout(()=>{saving=0;try{localStor
 const fmt=n=>{const u=["","K","M","B","T","Qa","Qi"];let i=0;while(n>=1000&&i<6){n/=1000;i++}return i?n.toFixed(1)+u[i]:Math.floor(n)};
 const bonus=i=>2**[10,25,50,100].filter(m=>S.counts[i]>=m).length;
 const boost=()=>Date.now()<S.boostUntil?2:1;
-const prod=i=>S.counts[i]*Math.round(5*2.4**i)*bonus(i)*boost();
+const prod=i=>S.counts[i]*(i==20?5e11:Math.round(5*2.4**i))*bonus(i)*boost();
 const rate=()=>names.reduce((a,_,i)=>a+prod(i),0);
-const cost=i=>Math.floor(Math.round(25*2.8**i)*1.28**S.counts[i]);
+const cost=i=>i==20?5e15*2**S.counts[i]:Math.floor(Math.round(25*2.8**i)*1.28**S.counts[i]);
 const lvCost=()=>Math.floor(500*4**(S.lv-1)),prCost=()=>Math.floor(200*3**S.press);
 const price=()=>(1+S.press*.15)*(1+(S.lv-1)*.1);
 function pop(t,x=innerWidth/2,y=innerHeight/2){const e=document.createElement("div");e.className="float";e.textContent=t;e.style.cssText=`left:${x-20}px;top:${y-20}px`;document.body.append(e);setTimeout(()=>e.remove(),1000)}
@@ -225,7 +228,8 @@ const cards=names.map((n,i)=>{const c=document.createElement("section");c.classN
  h.onkeydown=e=>{if(e.key=="Enter"){const r=h.getBoundingClientRect();tap(r.x+r.width/2,r.y+60)}};
  $("list").append(c);return c});
 const skins={};
-function skin(i){if(skins[i])return skins[i];const h=(14+i*37)%360,k="#10262b";
+function skin(i){if(skins[i])return skins[i];
+if(i==20)return skins[i]="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90" width="220" height="180"><defs><linearGradient id="r" x1="0" x2="1"><stop stop-color="#ff2d95"/><stop offset=".35" stop-color="#8b3dff"/><stop offset=".65" stop-color="#00d4ff"/><stop offset="1" stop-color="#ffe600"/></linearGradient></defs><g stroke="#ffd21f" stroke-width="5" stroke-linejoin="round"><path d="M16 45L1 24l12 12L0 45l13 9L1 66z" fill="#ff6a00"/><rect x="10" y="19" width="68" height="52" rx="26" fill="url(#r)"/><path d="M32 22v46M50 20v50" stroke="#2a0f4a" stroke-width="9"/><circle cx="78" cy="45" r="23" fill="#fff0b8"/></g><g fill="#2a0f4a"><circle cx="88" cy="36" r="7"/><circle cx="88" cy="55" r="7"/></g><g fill="#fff"><circle cx="90" cy="33" r="2.500"/><circle cx="90" cy="52" r="2.500"/></g><path d="M58 30L48 17l16 6 1-17 9 15 12-11-3 19z" fill="#ffd21f" stroke="#7a4a00" stroke-width="2"/><circle cx="66" cy="21" r="3" fill="#ff2d55"/></svg>`);const h=(14+i*37)%360,k="#10262b";
 const hat=['',`<path d="M70 26l6-16 7 9 7-11 3 20z" fill="#ffd21f"/>`,`<path d="M68 24q14-26 34-6z" fill="#e5383b"/><circle cx="102" cy="18" r="5" fill="#fff"/>`,`<circle cx="80" cy="22" r="9" fill="#ff7ab6"/><circle cx="80" cy="22" r="3" fill="#ffe14d"/>`,`<path d="M70 22l20-6v14z" fill="#3b82f6"/>`];
 const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 90" width="220" height="180"><g stroke="${k}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M14 45L2 37v16z" fill="${k}"/><rect x="10" y="20" width="66" height="50" rx="25" fill="hsl(${h},88%,60%)"/><path d="M30 23v44M49 21v48" fill="none" stroke-width="10"/><circle cx="78" cy="45" r="22" fill="hsl(${h},95%,80%)"/><path d="M92 30q8-8 15-7M92 60q8 8 15 7" fill="none" stroke-width="4"/></g><g fill="#fff" stroke="${k}" stroke-width="3"><circle cx="87" cy="36" r="8"/><circle cx="87" cy="54" r="8"/></g><circle cx="89" cy="36" r="5.500" fill="${k}"/><circle cx="89" cy="54" r="5.500" fill="${k}"/><g fill="#fff"><circle cx="91" cy="34" r="2"/><circle cx="91" cy="52" r="2"/></g><g fill="#ff6f91"><circle cx="78" cy="27" r="4"/><circle cx="78" cy="63" r="4"/></g>${hat[i%5]}</svg>`;
 return skins[i]="data:image/svg+xml,"+encodeURIComponent(svg)}
@@ -242,7 +246,7 @@ $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").oncl
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
 function away(){const now=Date.now(),sec=Math.min(86400,(now-(S.seen||now))/1000);S.seen=now;if(sec<60)return;const g=Math.floor(rate()/boost()*sec*price());if(!g)return;S.coins+=g;
  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);$("body").textContent=`🐝 لە کاتی نەبوونتدا (${h} کاتژمێر و ${m} خولەک) هەنگەکانت 🪙 ${fmt(g)} یان کۆکردەوە`;if(!$("dlg").open)$("dlg").showModal()}
-function hud(){if(window.vip){if(!(S.coins<1e50))S.coins=8e14;window.peak=Math.max(window.peak||8e14,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
+function hud(){while(S.counts.length<names.length)S.counts.push(0);if(window.vip){if(!(S.coins<1e50))S.coins=8e17;window.peak=Math.max(window.peak||8e17,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
  $("press").textContent=`گوشەر ${S.press} ⬆ ${fmt(prCost())}`;$("press").disabled=S.coins<prCost();
  cards.forEach((c,i)=>{const b=c.querySelector("button"),p=cost(i),k=S.counts[i],next=[10,25,50,100].find(m=>k<m);put(b,"🐝 "+fmt(p));b.disabled=S.coins<p;
@@ -277,7 +281,7 @@ function draw(v,dt,t){const g=v.g,n=Math.min(10,S.counts[v.i]);g.clearRect(0,0,v
   let da=Math.atan2(dy,dx)-b.a;da=Math.atan2(Math.sin(da),Math.cos(da));b.a+=da*Math.min(1,dt*6);const m=b.sp*dt*boost();b.x+=Math.cos(b.a)*m;b.y+=Math.sin(b.a)*m;
   if(dist<30){b.x+=dx*dt*3;b.y+=dy*dt*3}
   g.save();g.translate(b.x,b.y);g.fillStyle="#0005";g.beginPath();g.ellipse(2,20,15,5,0,0,7);g.fill();g.rotate(b.a);if(Math.cos(b.a)<0)g.scale(1,-1);g.scale(.7,.7);
-  const f=.55+.45*Math.abs(Math.sin(t/35+b.sp));g.fillStyle="#d9fff8";g.strokeStyle="#10262b";g.lineWidth=2.5;for(const side of [-1,1]){g.beginPath();g.ellipse(-6,side*14,8,12*f,side*-.6,0,7);g.fill();g.stroke()}
+  const f=.55+.45*Math.abs(Math.sin(t/35+b.sp));if(v.i==20){g.scale(1.35,1.35);g.fillStyle="#ffe14d";for(let k=1;k<6;k++){g.globalAlpha=1-k/6;g.beginPath();g.arc(-24-k*9,Math.sin(t/90+k*2+b.sp)*7,4.5-k*.6,0,7);g.fill()}g.globalAlpha=1}g.fillStyle=v.i==20?"#ffb000cc":"#d9fff8";g.strokeStyle=v.i==20?"#fff3b0":"#10262b";g.lineWidth=2.5;for(const side of [-1,1]){g.beginPath();g.ellipse(-6,side*14,8,12*f,side*-.6,0,7);g.fill();g.stroke()}
   g.drawImage(imgs[v.i],-24,-19.6,48,39.3);g.restore()}
  if(n&&t>v.next){v.next=t+1800+Math.random()*900;v.pops.push({x:30+Math.random()*(v.w-60),y:60+Math.random()*80,a:1,s:"+"+fmt(prod(v.i)*2)})}
  g.font="900 15px Vazirmatn,system-ui";g.textAlign="center";g.lineWidth=4;g.lineJoin="round";
@@ -285,6 +289,7 @@ function draw(v,dt,t){const g=v.g,n=Math.min(10,S.counts[v.i]);g.clearRect(0,0,v
  v.pops=v.pops.filter(p=>p.a>0)}
 let last=0;(function loop(t){requestAnimationFrame(loop);if(t-last<32)return;const dt=Math.min(.05,(t-last)/1000);last=t;
  for(const v of hives){const r=v.h.getBoundingClientRect();if(!r.width||r.bottom<0||r.top>innerHeight)continue;const w=Math.round(r.width);if(w!==v.w)size(v,w);draw(v,dt,t)}})(0);
+cards[20].classList.add("legend");cards[20].querySelector("h2").textContent="👑 هەنگی سیمرخ (دەگمەن)";
 const see=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("off",!e.isIntersecting)));cards.forEach(c=>see.observe(c));
 ["gesturestart","gesturechange","dblclick"].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
 cards.forEach((c,i)=>c.style.setProperty("--h",`hsl(${(45+i*37)%360} 85% 62%)`));S.manager=false;cards.forEach((_,i)=>bees(i));hud();
@@ -348,7 +353,7 @@ async function create(){
   t.set(r,{uid:u.uid});t.set(ref(),{username:n,save:fresh(),updatedAt:D.serverTimestamp()});return true});if(ok)return}
  throw{code:"username"}}
 async function enter(){say("بارکردن...");let d=await wait(D.getDoc(ref()));if(!d.exists()){await wait(create());d=await wait(D.getDoc(ref()))}
- name=d.data().username;S=Object.assign(fresh(),d.data().save);S.manager=false;window.vip=auth.currentUser.uid===VIP;ready=true;away();window.live=true;
+ name=d.data().username;S=Object.assign(fresh(),d.data().save);while(S.counts.length<names.length)S.counts.push(0);S.manager=false;window.vip=auth.currentUser.uid===VIP;ready=true;away();window.live=true;
  document.querySelectorAll(".bee").forEach(e=>e.remove());cards.forEach((_,i)=>bees(i));hud();q("gate").hidden=true;rank();listen()}
 const errors={"auth/unauthorized-domain":"ئەم دۆمەینە لە Firebase زیاد نەکراوە.","auth/operation-not-allowed":"Google لە Firebase چالاک نەکراوە.","auth/popup-blocked":"پەنجەرەکە ڕێگری لێکرا. دووبارە دابگرە.","auth/popup-closed-by-user":"پەنجەرەکە داخرا.","auth/cancelled-popup-request":""};
 const fail=e=>{say(e.code in errors?errors[e.code]:"هەڵەیەک ڕوویدا: "+(e.code||e.message));q("go").hidden=false};
