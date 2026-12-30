@@ -176,6 +176,10 @@ main{counter-reset:none}
 .hive::before,.hive::after{display:none}
 .card.legend{border:3px solid #ffd21f;background:linear-gradient(160deg,#4a1a6b,#1a1030 55%,#5a3a00);animation:aura 1.800s ease-in-out infinite alternate}
 .legend h2{color:#ffd21f}@keyframes aura{from{box-shadow:0 0 6px #ffd21f}to{box-shadow:0 0 22px #ff9d00}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}.tabs button{background:#45464d;color:#fff;box-shadow:none}.tabs .sel{background:#ffcd05;color:#2a2410}
+.bzr{background:#1b1b1e;border:1px solid #47484f;border-radius:12px;padding:10px;margin-top:8px}.bzr p{margin:0;font-size:13px}.bzr button{width:100%;margin-top:8px}
+.chart{width:100%;background:#1b1b1e;border-radius:12px}
+#biz{flex:1;margin-inline-end:6px}
 </style>
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="apple-touch-icon.png"><meta name="apple-mobile-web-app-title" content="Bee Mountain"></head>
 <body>
@@ -198,7 +202,7 @@ main{counter-reset:none}
 <main id="list"></main>
 </div>
 <button id="gift" hidden aria-label="دیاری">🎁</button>
-<nav><button id="mgr" hidden><span>👷</span>بەڕێوەبەر</button><button id="boost"></button><button id="quest" hidden><span>📋</span>ئەرکەکان</button><button id="book" hidden><span>📖</span>ئەلبووم</button></nav>
+<nav><button id="mgr" hidden><span>👷</span>بەڕێوەبەر</button><button id="biz" aria-label="بازرگانی">📈 بازرگانی</button><button id="boost"></button><button id="quest" hidden><span>📋</span>ئەرکەکان</button><button id="book" hidden><span>📖</span>ئەلبووم</button></nav>
 <dialog id="dlg"><div id="body"></div><button id="close">داخستن</button></dialog>
 <script>
 const KEY="bee_factory_ku_save",$=id=>document.getElementById(id);
@@ -212,11 +216,11 @@ let saving;const save=()=>{saving=saving||setTimeout(()=>{saving=0;try{localStor
 const fmt=n=>{const u=["","K","M","B","T","Qa","Qi"];let i=0;while(n>=1000&&i<6){n/=1000;i++}return i?n.toFixed(1)+u[i]:Math.floor(n)};
 const bonus=i=>2**[10,25,50,100].filter(m=>S.counts[i]>=m).length;
 const boost=()=>Date.now()<S.boostUntil?2:1;
-const prod=i=>S.counts[i]*(i==20?5e11:Math.round(5*2.4**i))*bonus(i)*boost();
+const prod=i=>S.counts[i]*(i==20?5e11:Math.round(5*2.4**i))*bonus(i)*boost()*facm();
 const rate=()=>names.reduce((a,_,i)=>a+prod(i),0);
 const cost=i=>i==20?5e15*2**S.counts[i]:Math.floor(Math.round(25*2.8**i)*1.28**S.counts[i]);
 const lvCost=()=>Math.floor(500*4**(S.lv-1)),prCost=()=>Math.floor(200*3**S.press);
-const price=()=>(1+S.press*.15)*(1+(S.lv-1)*.1);
+const price=()=>(1+S.press*.15)*(1+(S.lv-1)*.1)*market();
 function pop(t,x=innerWidth/2,y=innerHeight/2){const e=document.createElement("div");e.className="float";e.textContent=t;e.style.cssText=`left:${x-20}px;top:${y-20}px`;document.body.append(e);setTimeout(()=>e.remove(),1000)}
 function sell(){const h=Math.floor(S.honey);if(!h)return 0;const g=h*price();S.honey-=h;S.coins+=g;S.sold+=g;return g}
 const cards=names.map((n,i)=>{const c=document.createElement("section");c.className="card";
@@ -244,7 +248,7 @@ function show(v){view=v;$("body").innerHTML=v=="q"?quests.map(([t,f,g],k)=>`<p>$
 $("body").onclick=e=>{const k=e.target.dataset.k;if(k==null)return;S.done[k]=1;S.gems+=10;show("q");hud();save()};
 $("quest").onclick=()=>show("q");$("book").onclick=()=>show("b");$("close").onclick=()=>$("dlg").close();
 const put=(e,t)=>{if(e.textContent!==t)e.textContent=t};
-function away(){const now=Date.now(),sec=Math.min(86400,(now-(S.seen||now))/1000);S.seen=now;if(sec<60)return;const g=Math.floor(rate()/boost()*sec*price());if(!g)return;S.coins+=g;
+function away(){const now=Date.now(),sec=Math.min(86400,(now-(S.seen||now))/1000);S.seen=now;if(sec<60)return;const g=Math.floor(rate()/boost()*sec*price()/market());if(!g)return;S.coins+=g;
  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);$("body").textContent=`🐝 لە کاتی نەبوونتدا (${h} کاتژمێر و ${m} خولەک) هەنگەکانت 🪙 ${fmt(g)} یان کۆکردەوە`;if(!$("dlg").open)$("dlg").showModal()}
 function hud(){while(S.counts.length<names.length)S.counts.push(0);if(window.vip){if(!(S.coins<1e50))S.coins=8e17;window.peak=Math.max(window.peak||8e17,S.coins);S.coins=window.peak;S.gems=999999}$("coins").textContent=fmt(S.coins);$("gems").textContent=window.vip?"∞":S.gems;$("honey").textContent=`${fmt(S.honey)} (${fmt(rate())}/چرکە)`;
  $("level").textContent=`ئاست ${S.lv} ⬆ ${fmt(lvCost())}`;$("level").disabled=S.coins<lvCost();
@@ -296,6 +300,30 @@ cards.forEach((c,i)=>c.style.setProperty("--h",`hsl(${(45+i*37)%360} 85% 62%)`))
 let t=0;
 setInterval(()=>{if(window.live)away();S.honey+=rate()/4;if(S.manager)sell();if(t%2==0)hud();t++;
  if(t%8==0){save();[].forEach((c,i)=>{if(!S.counts[i])return;const r=c.querySelector(".hive").getBoundingClientRect();if(r.top>80&&r.bottom<innerHeight-80)pop("+"+fmt(prod(i)*2),r.x+40+Math.random()*(r.width-80),r.y+70)})}},250);
+
+function market(k){const t=k??Math.floor(Date.now()/10000);return Math.round((1.1+.45*Math.sin(t/9.7)+.3*Math.sin(t/4.1+2)+.15*Math.sin(t*1.7))*100)/100}
+function facm(){const f=S.fac||[0,0,0];return 1+.15*Math.min(...f)+.02*(f[0]+f[1]+f[2])}
+let tab=0,seenStep=0;
+const clock=ms=>{const x=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(x/3600)}:${String(Math.floor(x/60)%60).padStart(2,"0")}:${String(x%60).padStart(2,"0")}`};
+const BR=[["هەولێر (سەلامەت)",10,1,1.3,1],["سلێمانی (مامناوەند)",60,.75,2.2,.6],["دهۆک (مەترسیدار)",240,.5,4,.3]];
+function biz(){const b=$("body");S.fac=S.fac||[0,0,0];S.inv=S.inv||[null,null,null];
+ b.innerHTML=`<div id="bz" class="tabs">${["📈 بازاڕ","🤝 داواکاری","🏭 کارگە","🏦 وەبەرهێنان"].map((n,i)=>`<button class="${i==tab?"sel":""}" data-t="${i}">${n}</button>`).join("")}</div><div id="bzc"></div>`;
+ const c=$("bzc"),row=(text,label,fn,off)=>{const d=document.createElement("div");d.className="bzr";const p=document.createElement("p");p.textContent=text;d.append(p);if(label){const x=document.createElement("button");x.textContent=label;x.disabled=!!off;x.onclick=()=>{fn();hud();save();biz()};d.append(x)}c.append(d);return p};
+ if(tab==0){const k=seenStep=Math.floor(Date.now()/10000),v=Array.from({length:30},(_,i)=>market(k-29+i));
+  c.innerHTML=`<svg viewBox="0 0 290 100" class="chart" dir="ltr"><path d="M0 ${100-50}H290" stroke="#777" stroke-dasharray="4"/><polyline fill="none" stroke="${v[29]>=v[28]?"#3ddc84":"#ff5c5c"}" stroke-width="3" points="${v.map((y,i)=>i*10+","+(100-y*50)).join(" ")}"/></svg>`;
+  row(`نرخی ئێستا: x${market().toFixed(2)} | هەنگوینت: ${fmt(S.honey)} = 🪙 ${fmt(Math.floor(S.honey)*price())}`,"ئێستا بفرۆشە",()=>sell(),S.honey<1)}
+ if(tab==1){const o=S.order;if(o&&Date.now()<o.end){const p=row(`📦 ${fmt(o.need)} هەنگوین بۆ 🪙 ${fmt(o.pay)} | ماوە: `,"ڕادەستی بکە",()=>{if(S.honey<o.need||Date.now()>o.end)return;S.honey-=o.need;S.coins+=o.pay;S.sold+=o.pay;S.order=null},S.honey<o.need);const t=document.createElement("b");t.dataset.end=o.end;t.textContent=clock(o.end-Date.now());p.append(t)}
+  else for(const [n,sec,min,x] of [["بازرگانی بچووک",120,10,1.5],["بازرگانی ناوەند",600,30,2],["بازرگانی گەورە",1800,60,3]]){const need=Math.floor(Math.max(500,rate()/boost()*sec)),pay=Math.floor(need*price()/market()*x);row(`${n}: ${fmt(need)} هەنگوین لە ${min} خولەکدا ← 🪙 ${fmt(pay)}`,"وەریبگرە",()=>S.order={need,pay,end:Date.now()+min*6e4})}}
+ if(tab==2){row(`بەرهەم: x${facm().toFixed(2)} (هەرسێکیان بە یەکسانی بەرز بکەرەوە، قازانج زۆرترە)`);
+  ["🛢 خەزان","⚙️ شریت","📦 کۆگا"].forEach((n,i)=>{const p=1000*4**S.fac[i];row(`${n} — ئاست ${S.fac[i]}`,"⬆ 🪙 "+fmt(p),()=>{if(S.coins<p)return;S.coins-=p;S.fac[i]++},S.coins<p)})}
+ if(tab==3)BR.forEach(([n,min,ch,win,lose],i)=>{const v=S.inv[i];
+  if(!v){const a=Math.floor(S.coins*.25);row(`${n}: ${min} خولەک، ${ch*100}% قازانج x${win}${ch<1?`، ئەگینا x${lose}`:""}`,"🪙 "+fmt(a)+" دابنێ",()=>{if(a<100||S.coins<a)return;S.coins-=a;S.inv[i]={a,end:Date.now()+min*6e4}},a<100)}
+  else if(Date.now()<v.end){const p=row(`${n}: 🪙 ${fmt(v.a)} | ماوە: `),t=document.createElement("b");t.dataset.end=v.end;t.textContent=clock(v.end-Date.now());p.append(t)}
+  else row(`${n}: تەواو بوو!`,"ئەنجام وەربگرە",()=>{const w=Math.random()<ch,g=Math.floor(v.a*(w?win:lose));S.coins+=g;S.inv[i]=null;pop((w?"🎉 +":"📉 +")+fmt(g))})});
+ if(!$("dlg").open)$("dlg").showModal()}
+$("body").addEventListener("click",e=>{const t=e.target.dataset.t;if(t!=null){tab=+t;biz()}});
+$("biz").onclick=biz;
+setInterval(()=>{if(!$("dlg").open||!$("bz"))return;let done=false;document.querySelectorAll("[data-end]").forEach(n=>{const l=n.dataset.end-Date.now();n.textContent=clock(l);if(l<=0)done=true});if(done||(tab==0&&Math.floor(Date.now()/10000)!==seenStep))biz()},1000);
 addEventListener("pagehide",save);
 </script>
 <div id="gate" class="start"><form id="f">
